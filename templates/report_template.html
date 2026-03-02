@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёт по диалогу с клиентом #{{ report_id }}</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            background-color: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 18pt;
+            font-weight: bold;
+            color: white;
+        }
+        .header .meta {
+            font-size: 9pt;
+            color: #f0f0f0;
+        }
+        .section {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #667eea;
+            font-size: 14pt;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 6px 0;
+            vertical-align: top;
+        }
+        td.label {
+            font-weight: bold;
+            color: #555;
+            width: 150px;
+        }
+        td.value {
+            color: #333;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 10pt;
+            font-weight: bold;
+        }
+        .badge-positive {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .badge-negative {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .badge-neutral {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+        .info-box {
+            background-color: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .info-box .label {
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .info-box .value {
+            color: #333;
+            font-size: 11pt;
+        }
+        .next-steps {
+            background-color: #f8f9fa;
+        }
+        .next-steps ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        .next-steps li {
+            margin-bottom: 8px;
+        }
+        .requirements {
+            background-color: #fff9e6;
+            border-left-color: #f0ad4e;
+        }
+        .requirements .label {
+            color: #f0ad4e;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            color: #888;
+            font-size: 8pt;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Отчёт по диалогу с клиентом</h1>
+        <div class="meta">
+            <div>ID отчёта: {{ report_id }}</div>
+            <div>Сгенерирован: {{ generated_at }}</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Информация о клиенте</h2>
+        <table>
+            <tr>
+                <td class="label">Клиент:</td>
+                <td class="value">{{ client_name }}</td>
+            </tr>
+            <tr>
+                <td class="label">Тема разговора:</td>
+                <td class="value">{{ topic }}</td>
+            </tr>
+            <tr>
+                <td class="label">Настроение:</td>
+                <td class="value">
+                    {% set mood_lower = mood|lower %}
+                    {% if 'позитив' in mood_lower or 'хорош' in mood_lower or 'доволен' in mood_lower %}
+                        <span class="badge badge-positive">{{ mood }}</span>
+                    {% elif 'негатив' in mood_lower or 'плох' in mood_lower or 'расстроен' in mood_lower %}
+                        <span class="badge badge-negative">{{ mood }}</span>
+                    {% else %}
+                        <span class="badge badge-neutral">{{ mood }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Основной запрос</h2>
+        <p class="value">{{ main_request }}</p>
+    </div>
+
+    <div class="section">
+        <h2>Детали проекта</h2>
+        
+        <div class="info-box">
+            <span class="label">💰 Желаемая стоимость:</span>
+            <span class="value">{{ budget }}</span>
+        </div>
+        
+        <div class="info-box">
+            <span class="label">📅 Желаемые сроки:</span>
+            <span class="value">{{ timeline }}</span>
+        </div>
+    </div>
+
+    {% if product_requirements and product_requirements|length > 0 %}
+    <div class="section requirements">
+        <h2>Требования к продукту</h2>
+        <p class="label" style="margin-bottom: 10px;">Что точно должно быть в финальном продукте:</p>
+        <ul style="margin: 10px 0; padding-left: 25px;">
+            {% for req in product_requirements %}
+                <li style="margin-bottom: 8px;">{{ req }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="section next-steps">
+        <h2>Рекомендуемые следующие шаги</h2>
+        {% if next_steps and next_steps|length > 0 %}
+            <ol>
+                {% for step in next_steps %}
+                    <li style="margin-bottom: 8px;">{{ step }}</li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p>Следующие шаги не определены</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p>Отчёт сгенерирован автоматически с помощью AI Client Report Generator</p>
+        <p>Документ является конфиденциальным и предназначен только для внутреннего использования</p>
+    </div>
+</body>
+</html>
